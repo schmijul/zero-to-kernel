@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>H0 · Follow one line through a compiler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Shantell+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #F7F5F0; --ink: #1A1D24; --value: #2459C9; --hot: #E8664A;
+  --dim: #6B6F78; --line: #E3DFD6; --card: #FFFFFF; --hotbg: #FBE4DD;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #16181D; --ink: #ECEAE4; --value: #7FA6FF; --hot: #FF8A6B;
+    --dim: #9AA0AA; --line: #2A2D35; --card: #1E2027; --hotbg: #3A2520;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #16181D; --ink: #ECEAE4; --value: #7FA6FF; --hot: #FF8A6B;
+  --dim: #9AA0AA; --line: #2A2D35; --card: #1E2027; --hotbg: #3A2520;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: inherit; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0; color: var(--ink); background-color: var(--paper);
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  font-family: "Shantell Sans", "Comic Neue", "Segoe Print", system-ui, sans-serif;
+  line-height: 1.5;
+}
+main { max-width: 1180px; margin: 0 auto; padding: 32px 20px 48px; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); line-height: 1.1; margin: 0 0 8px; font-weight: 700; }
+.lede { margin: 0 0 28px; max-width: 62ch; color: var(--dim); font-size: 1.05rem; }
+label.big { display: block; font-size: 1rem; margin-bottom: 6px; }
+#src {
+  width: 100%; font: 600 clamp(1.8rem, 5vw, 3rem)/1.2 "Shantell Sans", system-ui, sans-serif;
+  color: var(--ink); background: var(--card); border: 3px solid var(--ink);
+  border-radius: 14px 6px 12px 8px / 8px 12px 6px 14px; padding: 14px 18px; outline: none;
+}
+#src:focus-visible { box-shadow: 0 0 0 4px var(--hotbg), 0 0 0 6px var(--hot); }
+.row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 14px 0 26px; }
+.examples button {
+  font: 500 0.95rem "DM Mono", ui-monospace, monospace; color: var(--ink); background: var(--card);
+  border: 2px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer;
+}
+.examples button:hover { border-color: var(--ink); }
+.examples button:focus-visible, .switch input:focus-visible + span { outline: 3px solid var(--hot); outline-offset: 2px; }
+.switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 1rem; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch span.track { width: 44px; height: 26px; border-radius: 999px; background: var(--line); position: relative; flex: none; transition: background .15s; }
+.switch span.track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--card); border: 2px solid var(--ink); transition: left .15s; }
+.switch input:checked + span.track { background: var(--value); }
+.switch input:checked + span.track::after { left: 21px; }
+.stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 960px) { .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .stages { grid-template-columns: 1fr; } }
+section.stage { background: var(--card); border: 2px solid var(--ink); border-radius: 12px 5px 10px 6px / 6px 10px 5px 12px; padding: 14px 14px 16px; min-width: 0; }
+section.stage h2 { font-size: 1.15rem; margin: 0; display: flex; gap: 8px; align-items: baseline; }
+section.stage h2 .n { color: var(--hot); font-weight: 700; }
+section.stage p.what { margin: 2px 0 12px; color: var(--dim); font-size: .92rem; }
+.count { font: 500 .9rem "DM Mono", ui-monospace, monospace; color: var(--dim); margin-left: auto; white-space: nowrap; }
+.tokens { display: flex; flex-wrap: wrap; gap: 6px; }
+.tok { font: 500 1.05rem "DM Mono", ui-monospace, monospace; padding: 3px 9px; border: 2px solid var(--line); border-radius: 8px; }
+.tok.num { color: var(--value); border-color: var(--value); }
+.tok.name { font-weight: 500; border-color: var(--ink); }
+.tok.paren { color: var(--dim); }
+pre, .ir, .asm { font: 400 .98rem/1.6 "DM Mono", ui-monospace, monospace; margin: 0; overflow-x: auto; }
+.ir div, .asm div { white-space: pre; padding: 0 6px; border-radius: 6px; }
+.ir div.changed { white-space: normal; margin: 2px 0; padding: 2px 6px; }
+.ir div.changed .gone { white-space: pre; }
+.v { color: var(--value); }
+.gone { color: var(--dim); text-decoration: line-through; text-decoration-color: var(--hot); text-decoration-thickness: 2px; }
+.note { color: var(--hot); text-decoration: none; display: block; line-height: 1.3; font-family: "Shantell Sans", system-ui, sans-serif; font-size: .88rem; }
+.changed { background: var(--hotbg); }
+.result { margin-top: 10px; font-size: .95rem; }
+.err { color: var(--hot); font-weight: 600; }
+footer { margin-top: 28px; color: var(--dim); font-size: .92rem; max-width: 70ch; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Follow one line through a compiler</h1>
+  <p class="lede">Type an expression with numbers, names and <code>+ - * /</code>. The four boxes show what a compiler does with it, step by step. Blue means a value; coral marks what the compiler changed.</p>
+
+  <label class="big" for="src">Your expression</label>
+  <input id="src" value="(2 + 3) * x" autocomplete="off" autocapitalize="off" spellcheck="false">
+
+  <div class="row">
+    <div class="row examples" style="margin:0" aria-label="Examples">
+      <button type="button" data-ex="(2 + 3) * x">(2 + 3) * x</button>
+      <button type="button" data-ex="(a + b) * (a + b)">(a + b) * (a + b)</button>
+      <button type="button" data-ex="2 + x + 3">2 + x + 3</button>
+      <button type="button" data-ex="x * (4 - 4) + y">x * (4 - 4) + y</button>
+    </div>
+    <label class="switch"><input type="checkbox" id="fold" checked><span class="track"></span>Fold constants</label>
+    <label class="switch"><input type="checkbox" id="cse"><span class="track"></span>Reuse repeated work</label>
+  </div>
+
+  <div class="stages">
+    <section class="stage" aria-labelledby="h1t">
+      <h2 id="h1t"><span class="n">1</span>Tokens <span class="count" id="c1"></span></h2>
+      <p class="what">The text, cut into the smallest pieces that mean something.</p>
+      <div class="tokens" id="tokens"></div>
+    </section>
+    <section class="stage" aria-labelledby="h2t">
+      <h2 id="h2t"><span class="n">2</span>Tree</h2>
+      <p class="what">What belongs together. Read it from the bottom up.</p>
+      <pre id="tree"></pre>
+    </section>
+    <section class="stage" aria-labelledby="h3t">
+      <h2 id="h3t"><span class="n">3</span>Steps (IR) <span class="count" id="c3"></span></h2>
+      <p class="what">One small operation per line. <code>%</code> names label in-between results.</p>
+      <div class="ir" id="ir"></div>
+    </section>
+    <section class="stage" aria-labelledby="h4t">
+      <h2 id="h4t"><span class="n">4</span>Machine code <span class="count" id="c4"></span></h2>
+      <p class="what">Simplified: real CPUs use their own instruction names, the shape is the same. <code>r1, r2…</code> are registers, tiny storage slots inside the CPU.</p>
+      <div class="asm" id="asm"></div>
+      <p class="result" id="result" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <footer>Part of <strong>zero-to-kernel</strong>, lesson H0. Folding only combines constants that sit together in one bracket, like a real compiler: regrouping <code>2 + x + 3</code> would only be correct if <code>x</code> is a number.</footer>
+</main>
+
+<script>
+// LOGIC START: pure functions, no DOM
+function tokenize(s) {
+  const out = []; let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (c === " " || c === "\t") { i++; continue; }
+    if (/[0-9.]/.test(c)) {
+      let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++;
+      const text = s.slice(i, j);
+      if (!/^\d+(\.\d+)?$|^\.\d+$/.test(text)) throw new Error("'" + text + "' is not a number I can read.");
+      out.push({ kind: "num", text, pos: i }); i = j; continue;
+    }
+    if (/[A-Za-z_]/.test(c)) {
+      let j = i; while (j < s.length && /[A-Za-z0-9_]/.test(s[j])) j++;
+      out.push({ kind: "name", text: s.slice(i, j), pos: i }); i = j; continue;
+    }
+    if ("+-*/".includes(c)) { out.push({ kind: "op", text: c, pos: i }); i++; continue; }
+    if ("()".includes(c)) { out.push({ kind: "paren", text: c, pos: i }); i++; continue; }
+    throw new Error("I can't read '" + c + "' (position " + (i + 1) + "). Use numbers, names, + - * / and brackets.");
+  }
+  return out;
+}
+
+function parse(tokens) {
+  let p = 0;
+  const peek = () => tokens[p], next = () => tokens[p++];
+  function expr() {
+    let left = term();
+    while (peek() && peek().kind === "op" && "+-".includes(peek().text)) {
+      const op = next().text; left = { op, kids: [left, term()] };
+    }
+    return left;
+  }
+  function term() {
+    let left = factor();
+    while (peek() && peek().kind === "op" && "*/".includes(peek().text)) {
+      const op = next().text; left = { op, kids: [left, factor()] };
+    }
+    return left;
+  }
+  function factor() {
+    const t = next();
+    if (!t) throw new Error("The expression ends too early. Something is missing at the end.");
+    if (t.kind === "num") return { num: Number(t.text) };
+    if (t.kind === "name") return { name: t.text };
+    if (t.kind === "op" && t.text === "-") return { op: "neg", kids: [factor()] };
+    if (t.kind === "paren" && t.text === "(") {
+      const e = expr(); const c = next();
+      if (!c || c.text !== ")") throw new Error("A '(' is never closed.");
+      return e;
+    }
+    throw new Error("Unexpected '" + t.text + "' at position " + (t.pos + 1) + ".");
+  }
+  if (!tokens.length) throw new Error("Type an expression to start.");
+  const tree = expr();
+  if (p < tokens.length) throw new Error("Unexpected '" + tokens[p].text + "' at position " + (tokens[p].pos + 1) + ".");
+  return tree;
+}
+
+function treeLines(node, prefix, isLast, isRoot, out) {
+  const label = node.num !== undefined ? String(node.num) : node.name !== undefined ? node.name : node.op === "neg" ? "neg" : node.op;
+  out.push({ text: (isRoot ? "" : prefix + (isLast ? "└─ " : "├─ ")) + label, num: node.num !== undefined });
+  const kids = node.kids || [];
+  const childPrefix = isRoot ? "" : prefix + (isLast ? "   " : "│  ");
+  kids.forEach((k, i) => treeLines(k, childPrefix, i === kids.length - 1, false, out));
+  return out;
+}
+
+const OPNAME = { "+": "add", "-": "sub", "*": "mul", "/": "div", neg: "neg" };
+function fmt(v) { return Number.isInteger(v) ? String(v) : String(Math.round(v * 10000) / 10000); }
+function compute(op, a) {
+  switch (op) {
+    case "+": return a[0] + a[1]; case "-": return a[0] - a[1]; case "*": return a[0] * a[1];
+    case "/": return a[1] === 0 ? null : a[0] / a[1]; case "neg": return -a[0];
+  }
+}
+
+// Builds the IR. Every line keeps its number; lines removed by an option are marked, not deleted.
+function buildIR(tree, opts) {
+  const lines = [], seen = new Map();
+  function add(line, key) {
+    const id = "%" + lines.length;
+    if (opts.cse && seen.has(key)) {
+      lines.push(Object.assign(line, { id, status: "reused", same: seen.get(key).id }));
+      return seen.get(key).operand;
+    }
+    lines.push(Object.assign(line, { id }));
+    return { line, id };
+  }
+  function gen(n) {
+    if (n.num !== undefined) {
+      if (opts.fold) { // a known number needs no step of its own
+        lines.push({ op: "const", args: [], value: n.num, id: "%" + lines.length, status: "inlined" });
+        return { lit: n.num };
+      }
+      const r = add({ op: "const", args: [], value: n.num }, "const|" + n.num);
+      if (r.line === undefined) return r; // reused
+      const operand = { ref: r.id };
+      seen.set("const|" + n.num, { id: r.id, operand });
+      return operand;
+    }
+    if (n.name !== undefined) {
+      const key = "load|" + n.name;
+      const r = add({ op: "load", args: [], name: n.name }, key);
+      if (r.line === undefined) return r;
+      const operand = { ref: r.id };
+      seen.set(key, { id: r.id, operand });
+      return operand;
+    }
+    const args = n.kids.map(gen);
+    const key = OPNAME[n.op] + "|" + args.map(a => a.ref || "#" + a.lit).join(",");
+    const r = add({ op: OPNAME[n.op], args }, key);
+    if (r.line === undefined) return r;
+    let operand = { ref: r.id };
+    if (opts.fold && args.every(a => a.lit !== undefined)) {
+      const v = compute(n.op, args.map(a => a.lit));
+      if (v !== null) { r.line.status = "folded"; r.line.value = v; operand = { lit: v }; }
+    }
+    seen.set(key, { id: r.id, operand });
+    return operand;
+  }
+  const result = gen(tree);
+  return { lines, result };
+}
+
+function argText(a) { return a.lit !== undefined ? fmt(a.lit) : a.ref; }
+function irText(l) {
+  if (l.op === "const") return l.id + " = const " + fmt(l.value);
+  if (l.op === "load") return l.id + " = load " + l.name;
+  return l.id + " = " + l.op + " " + l.args.map(argText).join(" ");
+}
+
+function buildAsm(ir) {
+  const reg = new Map(), out = []; let n = 0;
+  const opnd = a => a.lit !== undefined ? fmt(a.lit) : reg.get(a.ref);
+  for (const l of ir.lines) {
+    if (l.status) continue;
+    const r = "r" + (++n); reg.set(l.id, r);
+    if (l.op === "const") out.push("set   " + r + ", " + fmt(l.value));
+    else if (l.op === "load") out.push("load  " + r + ", [" + l.name + "]");
+    else out.push(l.op.padEnd(5) + " " + r + ", " + l.args.map(opnd).join(", "));
+  }
+  if (!out.length && ir.result.lit !== undefined) {
+    out.push("set   r1, " + fmt(ir.result.lit));
+    return { out, where: "r1", known: ir.result.lit };
+  }
+  const where = ir.result.lit !== undefined ? null : reg.get(ir.result.ref);
+  return { out, where, known: ir.result.lit };
+}
+// LOGIC END
+
+const $ = id => document.getElementById(id);
+function esc(s) { return s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+function paintNums(s) { return esc(s).replace(/(^|[\s,=\[])(-?\d+(?:\.\d+)?)(?=$|[\s,\]])/g, '$1<span class="v">$2</span>'); }
+
+function render() {
+  const src = $("src").value, opts = { fold: $("fold").checked, cse: $("cse").checked };
+  let tokens, tree;
+  try { tokens = tokenize(src); tree = parse(tokens); }
+  catch (e) {
+    $("tokens").innerHTML = '<span class="err">' + esc(e.message) + "</span>";
+    ["tree", "ir", "asm"].forEach(id => $(id).innerHTML = "");
+    ["c1", "c3", "c4"].forEach(id => $(id).textContent = "");
+    $("result").textContent = "";
+    return;
+  }
+  $("tokens").innerHTML = tokens.map(t => '<span class="tok ' + t.kind + '">' + esc(t.text) + "</span>").join("");
+  $("c1").textContent = tokens.length + (tokens.length === 1 ? " token" : " tokens");
+  $("tree").innerHTML = treeLines(tree, "", true, true, []).map(l => l.num ? esc(l.text).replace(/(\S+)$/, '<span class="v">$1</span>') : esc(l.text)).join("\n");
+
+  const ir = buildIR(tree, opts);
+  const live = ir.lines.filter(l => !l.status).length;
+  $("ir").innerHTML = ir.lines.map(l => {
+    if (!l.status) return "<div>" + paintNums(irText(l)) + "</div>";
+    const note = l.status === "folded" ? "computed now: " + fmt(l.value)
+      : l.status === "inlined" ? "used directly as a number"
+      : "same as " + l.same + ", reused";
+    return '<div class="changed"><span class="gone">' + esc(irText(l)) + '</span><span class="note">' + esc(note) + "</span></div>";
+  }).join("");
+  $("c3").textContent = live + (live === 1 ? " step left" : " steps left");
+
+  const asm = buildAsm(ir);
+  $("asm").innerHTML = asm.out.map(s => "<div>" + paintNums(s) + "</div>").join("");
+  $("c4").textContent = asm.out.length + (asm.out.length === 1 ? " instruction" : " instructions");
+  $("result").innerHTML = asm.known !== undefined
+    ? 'The answer is <span class="v">' + fmt(asm.known) + "</span>, known before the program even runs."
+    : "The answer ends up in <strong>" + asm.where + "</strong> when the program runs.";
+}
+
+$("src").addEventListener("input", render);
+$("fold").addEventListener("change", render);
+$("cse").addEventListener("change", render);
+document.querySelectorAll("[data-ex]").forEach(b => b.addEventListener("click", () => { $("src").value = b.dataset.ex; render(); $("src").focus(); }));
+render();
+</script>
+</body>
+</html>

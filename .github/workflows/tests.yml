@@ -1,0 +1,13 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e "compiler[dev]"
+      - run: python check.py
+      - run: for f in lessons/*/lesson.md; do case "$f" in *_template*) ;; *) python tools/lint_lesson.py "$f";; esac; done
