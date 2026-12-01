@@ -20,7 +20,6 @@ The experiment has two questions:
 | [`VERIFYING.md`](VERIFYING.md) | How solutions and understanding are checked |
 | [`CONTENT_PIPELINE.md`](CONTENT_PIPELINE.md) | How lessons get made and reviewed |
 | [`GLOSSARY.md`](GLOSSARY.md) | Every term, explained once |
-| [`DIARY.md`](DIARY.md) | Working log: what we tried, what failed, why |
 
 ## Rules of the experiment
 

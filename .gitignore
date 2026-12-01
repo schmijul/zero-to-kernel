@@ -35,3 +35,6 @@ secrets.*
 # Large / generated media (export finished clips explicitly, keep pages < ~1 MB)
 *.mov
 *.webm.tmp
+
+# Personal working log, stays local
+DIARY.md

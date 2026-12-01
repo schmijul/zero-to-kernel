@@ -14,7 +14,7 @@ Lessons are written **right before I need them**, not upfront. Generating 20 les
 | 4 | **Visuals:** short animation (10–20 s) and an interactive page | Claude | `media/`, `try-it.html` |
 | 5 | **Self-check** against the style guide checklist, `python tools/lint_lesson.py` | Claude | fixes |
 | 6 | **Test read:** Julian works through it, marks every stumble | Julian | comments |
-| 7 | **Revise** and log stumbles in `DIARY.md` | Claude | lesson status → *reviewed* |
+| 7 | **Revise** and log stumbles in the local diary | Claude | lesson status → *reviewed* |
 | 8 | **Build** the compiler step, adversarial tests, review | Julian + Claude | merged PR |
 
 ## Status values
@@ -23,4 +23,4 @@ Lessons are written **right before I need them**, not upfront. Generating 20 les
 
 ## One lesson, one chat session
 
-Each lesson gets its own chat session. `DIARY.md` and this repo carry the context between sessions — Claude reads them at the start.
+Each lesson gets its own chat session. The local `DIARY.md` (not in git) and this repo carry the context between sessions — Claude reads them at the start.

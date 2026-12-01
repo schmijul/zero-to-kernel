@@ -10,6 +10,7 @@ One entry per term, in plain words first. Added the moment a lesson introduces a
 | Constant folding | Computing something at compile time because all its inputs are known. | H0 |
 | Register | A tiny storage slot inside the CPU; instructions work on these. | H0 |
 | Bytecode | Python's own IR, run by its virtual machine. | H0 |
+| Stack | A pile of values: new ones go on top, the top one comes off first (Last In, First Out). Python's bytecode works on one. | H0 |
 | Tensor | A table of numbers with any number of dimensions. | H0 |
 | UIR | The IR used in this course (from 10-411). | H0 |
 | UOp | One micro-operation in UIR: an operation plus its inputs. | B1 |

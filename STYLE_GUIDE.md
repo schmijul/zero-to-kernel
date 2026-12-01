@@ -27,6 +27,7 @@ Every lesson is checked against these rules before it is merged. **Target reader
 - **Why before how.** The problem first, then the solution.
 - **Concrete before abstract.** Six boxes before Σ iₖ·sₖ.
 - **One idea per section.**
+- **Let the reader be the machine.** Where a lesson shows low-level instructions (bytecode, IR, C, assembly), the reader first writes them by hand and runs them in a tiny simulator in `tools/` (e.g. `tools/stack.py`), then compares with what the real tool produces. Predict → write → run → compare.
 - **Show the wrong intuition** ("You might think…"), then resolve it.
 - **Metaphors expire.** Every metaphor element carries its real name; where the metaphor breaks, say so.
 
@@ -60,7 +61,7 @@ No animation without lesson context and a legend.
 
 ## 7. Quality loop
 
-- **Julian is the test reader.** Every stumble is marked, rewritten and logged in `DIARY.md`.
+- **Julian is the test reader.** Every stumble is marked, rewritten and logged in the local diary; lessons are fixed right away.
 - **Read-aloud test:** does it sound like one person explaining something to another?
 - **No-Google test:** can you follow without looking anything up?
 

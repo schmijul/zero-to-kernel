@@ -10,7 +10,7 @@ This repo is **zero-to-kernel**: a self-teaching experiment. Julian learns to bu
 ## Language
 
 - Talk to Julian in **German**.
-- Everything in the repo (lessons, docs, code comments, commit messages) is in **English**. Exception: `DIARY.md` is German.
+- Everything in the repo (lessons, docs, code comments, commit messages) is in **English**. Exception: `DIARY.md` is German and stays local (gitignored, never committed).
 
 ## Before you write any lesson
 
@@ -47,6 +47,6 @@ python tools/lint_lesson.py lessons/<id>/lesson.md
 
 ## Housekeeping
 
-- After each work session, add a German entry at the top of `DIARY.md`: decided / tried / what failed and why / what worked / open.
+- After each work session, add a German entry at the top of the local `DIARY.md` (not in git): decided / tried / what failed and why / what worked / open.
 - Update `lessons/README.md` status and `GLOSSARY.md` when you add a lesson or term.
 - Commit only when Julian asks. Small commits, English messages.

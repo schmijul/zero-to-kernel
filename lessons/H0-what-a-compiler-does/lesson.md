@@ -113,6 +113,8 @@ In block 1 you build the middle part for this: read the lines, store them, and a
 - **You might think** optimizing means making code clever. **Actually** most of it is removing work: things that are already known (`2 + 3`) and things that are computed twice (`a + b`).
 - **You might think** `2 + x + 3` should fold to `x + 5`. **Actually** Python reads it as `(2 + x) + 3`. Neither bracket contains two constants. Regrouping it into `x + (2 + 3)` is only correct if `x` is a number. If `x` were a string or some custom object, the result could differ. A compiler may only apply a rule when it is correct for *every* possible input.
 - **You might think** `x * 0` is always 0. **Actually** on a computer, if `x` is infinity or "not a number" (NaN), `x * 0` is NaN. Same lesson: a rule must hold for every input.
+- **You might think** the `dis` output is assembly. **Actually** it is bytecode: it looks similar, but your CPU never runs it directly. A program written in C, the Python interpreter, reads it one instruction at a time and carries it out.
+- **You might think** the `5` in `BINARY_OP 5 (*)` is the constant 5. **Actually** it is the number of the operation: 5 means multiply, 0 means add. The text in brackets translates it. In `(2 + 3) * x` both numbers happen to be 5; try `(2 + 4) * x` and they separate.
 - **You might think** Python isn't compiled. **Actually** Python compiles your code into **bytecode**, a simple IR for its own virtual machine. It stops there and does not go all the way to machine code.
 
 ## Quiz
@@ -154,7 +156,18 @@ Questions to answer for yourself:
 2. In the first `dis` output, do you find a `+` anywhere? Which constant appears instead?
 3. In the second `dis` output, why are the 2 and the 3 still separate?
 
-You're done when you can explain all three answers in your own words.
+**Part 2 · Be the compiler.** Python's virtual machine keeps in-between values on a **stack**: a pile where every new value goes on top, and the value on top comes off first (Last In, First Out). `LOAD_CONST` and `LOAD_NAME` put a value on top. `BINARY_OP` takes the top two values off, computes, and puts the result back. `STORE_NAME` takes the top value off and saves it under a name.
+
+Write the instructions yourself, one per line, in the small stack simulator that comes with this course:
+
+```bash
+python3 tools/stack.py x=10
+```
+
+4. Write instructions for `y = 2 + 3 * x` until the simulator reports `y = 32`. Work it out on paper first.
+5. Now run `dis.dis("y = 2 + 3 * x")`. Python's order is different from yours. Replay Python's version in the simulator. Why does it also give 32? Watch where the 2 sits while the multiplication happens.
+
+You're done when you can explain all five answers in your own words.
 
 ## Summary
 
