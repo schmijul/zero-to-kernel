@@ -1,6 +1,37 @@
+# Python
 __pycache__/
+*.py[cod]
 *.egg-info/
 .pytest_cache/
 *.so
 build/
+dist/
 .venv/
+venv/
+.ipynb_checkpoints/
+
+# Secrets and local config: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+.netrc
+.pypirc
+credentials*.json
+secrets.*
+.streamlit/secrets.toml
+
+# Local tool state
+.claude/settings.local.json
+.vscode/
+.idea/
+.DS_Store
+
+# Large / generated media (export finished clips explicitly, keep pages < ~1 MB)
+*.mov
+*.webm.tmp

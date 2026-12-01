@@ -30,6 +30,15 @@ The experiment has two questions:
 
 ## Take the course yourself
 
+**Setup** (once, Python 3.10+; on Ubuntu the command is `python3`):
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate          # after this, `python` works too
+pip install -e "compiler[dev]"
+git config core.hooksPath tools/githooks   # blocks commits that contain keys or tokens
+```
+
 1. Fork this repo and delete everything in `compiler/src/z2k/` except `__init__.py`. Set `PROGRESS` to `0`.
 2. Work through [`lessons/`](lessons/) in the order of the table. Each lesson ends with a task and tests.
 3. Write your own tests before you implement. `python check.py N` checks blocks 1 to N.

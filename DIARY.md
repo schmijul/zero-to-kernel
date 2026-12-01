@@ -2,6 +2,24 @@
 
 Notizen für uns selbst, Grundlage für spätere Doku. Neueste Einträge oben.
 
+## 2026-12-01 — Vor Lektion H0: Setup und Secret-Schutz
+
+**Entschieden**
+- Secret-Schutz in drei Schichten: `.gitignore` (`.env`, Schlüsseldateien …), Pre-commit-Hook `tools/githooks/pre-commit` → `tools/check_secrets.py`, derselbe Scan in CI (`--all`).
+- Setup-Abschnitt im README: `python3 -m venv .venv`, `pip install -e "compiler[dev]"`, `git config core.hooksPath tools/githooks`.
+
+**Versucht / was funktioniert hat**
+- Scanner gegen Wegwerf-Repo in /tmp getestet: `.env`, `API_KEY = "…"` und `ghp_…`-Token werden erkannt; echtes Repo und gesamte History sauber.
+- H0-Lab headless geprüft (Desktop 1280 px, Mobil 390 px): keine Konsolenfehler. H0-Aufgabe auf Python 3.12.3 nachgeprüft: `LOAD_CONST 5`, `2 + x + 3` bleibt ungefaltet.
+
+**Was nicht funktioniert hat und warum**
+- Commit `efd2a27` hatte die 223-zeilige GitHub-`.gitignore` durch 6 Zeilen ersetzt → `.env` & Co. waren ungeschützt. Neu geschrieben.
+- `python` existiert auf Julians Rechner nicht (nur `python3`), kein venv → `check.py`-Befehle liefen ins Leere. Mit aktiviertem `.venv` geht `python` wieder.
+
+**Offen**
+- H0-Animation (`media/h0-pipeline.mp4`) weiterhin Platzhalter; Lektion funktioniert ohne.
+- UIR-Spec nach `docs/spec/uir.md` vor B1.
+
 ## 2026-11-23 — Werkzeuge für Visuals
 
 **Entschieden**

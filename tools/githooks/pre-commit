@@ -1,0 +1,4 @@
+#!/bin/sh
+# Blocks commits that contain likely secrets. Enable once per clone:
+#   git config core.hooksPath tools/githooks
+exec python3 tools/check_secrets.py
